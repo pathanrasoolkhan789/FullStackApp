@@ -1,65 +1,85 @@
-import Image from "next/image";
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import Form from 'next/form'
 
 export default function Home() {
+  const [message, setMessage] = useState("");
+  const [modelOption, setModelOption] = useState("gpt-5-mini");
+  const [userQuery, setUserQuery] = useState("");
+
+  const callAPI = async () => {
+    try {
+      // const res = await fetch("/api/test"); // Next.js API
+      const res = await fetch("http://192.168.0.101:8000/test"); // Next.js API
+      const data = await res.json();
+
+      if (res.ok) {
+        setMessage(`✅ ${data.status}`);
+      } else {
+        setMessage("❌ API failed");
+      }
+    } catch (error) {
+      setMessage("❌ Error calling API");
+    }
+  };
+  const goForSearch = async () => {
+    alert(modelOption + " ---- " + userQuery);
+  }
+const handleChange = (e: any) => {
+    setUserQuery(e.target.value);
+  };
+const selectedOption = (e: any) => {
+  const value = e.target.value;
+
+  setModelOption(value);
+
+  alert(value); // ✅ correct
+};
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div style={{padding: "20px", alignItems: "center", flexDirection: "column",backgroundColor:"red" }}>
+    <div
+      style={{
+          display: "flex",
+          alignItems: "center",     // vertical center
+          justifyContent: "center", // center overall
+          position: "relative",     // important for left item
+        }}>
+      <div>
+          <h1>Chat Bot</h1>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      <div style={{
+          position: "absolute",
+          right: "20px",
+          width: "150px",     // increase width
+          height: "45px",     // increase height
+        }}>
+        <select onChange={selectedOption} style={{ width: "100%", height: "100%" }}>
+          <option value="gpt-5-mini">gpt-5-mini</option>
+          <option value="gpt-5">gpt-5</option>
+          <option value="gpt-5.4">gpt-5.4</option>
+        </select>
+      </div>      
+    </div>
+
+      <Link href="/login">Go to Login</Link>
+
+      <button onClick={callAPI}>
+        Call API
+      </button>
+
+      <p>{message}</p>
+
+    <div style={{
+      display: "flex",
+          padding: "20px",    // increase height
+        }}>
+      <input name="query" onChange={handleChange} />
+      <button type="submit" onClick={goForSearch}>
+        Submit
+      </button>
+    </div>
     </div>
   );
 }
